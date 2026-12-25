@@ -16,7 +16,7 @@
 - (BOOL)isApplicationAvailableToOpenURL:(NSURL *)url includePrivateURLSchemes:(BOOL)includePrivateURLSchemes error:(NSError **)error;
 - (BOOL)isApplicationAvailableToOpenURLCommon:(NSURL *)url includePrivateURLSchemes:(BOOL)includePrivateURLSchemes error:(NSError **)error;
 - (id)applicationForOpeningResource:(id)resource;
-- (id)URLOverrideForURL:(NSURL *)url;
+- (NSURL *)URLOverrideForURL:(NSURL *)url;
 - (BOOL)openApplicationWithBundleID:(NSString *)bundleID;
 - (void)openApplicationWithBundleIdentifier:(NSString *)bundleIdentifier configuration:(id)config completionHandler:(id)completion;
 - (void)openApplicationWithBundleIdentifier:(NSString *)bundleIdentifier usingConfiguration:(id)config completionHandler:(id)completion;
@@ -35,7 +35,7 @@
 @end
 
 @interface _LSDOpenClient : NSObject
-- (void)getURLOverrideForURL:(NSURL *)url completionHandler:(id)completion;
+- (void)getURLOverrideForURL:(NSURL *)url completionHandler:(void (^)(NSURL *, NSError *))completion;
 - (void)canOpenURL:(NSURL *)url publicSchemes:(BOOL)publicSchemes privateSchemes:(BOOL)privateSchemes completionHandler:(id)completion;
 - (void)openApplicationWithIdentifier:(NSString *)identifier options:(id)options useClientProcessHandle:(BOOL)useClientProcessHandle completionHandler:(id)completion;
 - (void)openURL:(NSURL *)url options:(id)options completionHandler:(id)completion;

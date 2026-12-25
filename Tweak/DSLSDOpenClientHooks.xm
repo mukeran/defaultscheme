@@ -98,39 +98,10 @@ static NSString *DSLSDOpenClientForwardTargetBundleID(id userInfo, id options) {
 
 %hook _LSDOpenClient
 
-- (void)getURLOverrideForURL:(NSURL *)url completionHandler:(id)completion {
-    NSString *bundleID = DSConfiguredBundleIDForURL(url);
-    if (bundleID.length > 0) {
-        if (DSIsNoAppRule(bundleID)) {
-            DSLog(@"_LSDOpenClient getURLOverride blocked %@", url.absoluteString ?: @"");
-            if (completion) {
-                @try {
-                    void (^block)(id, NSError *) = completion;
-                    block(nil, DSDefaultSchemeBlockedError());
-                } @catch (__unused NSException *e) {}
-            }
-            return;
-        }
-
-        id preferredApplication = DSPreferredApplicationForConfiguredOpenURL(@"_LSDOpenClient getURLOverride", url, bundleID);
-        if (preferredApplication) {
-            if (completion) {
-                @try {
-                    void (^block)(id, NSError *) = completion;
-                    block(preferredApplication, nil);
-                } @catch (__unused NSException *e) {}
-            }
-            return;
-        }
-
-        if (completion) {
-            @try {
-                void (^block)(id, NSError *) = completion;
-                block(nil, DSDefaultSchemeUnavailableError());
-            } @catch (__unused NSException *e) {}
-        }
-        return;
-    }
+- (void)getURLOverrideForURL:(NSURL *)url completionHandler:(void (^)(NSURL *, NSError *))completion {
+    // This XPC reply carries a URL, not an application proxy. Keep system URL
+    // normalization intact; routing/blocking remains in canOpenURL and the
+    // actual open/performOpenOperation hooks below.
     %orig(url, completion);
 }
 

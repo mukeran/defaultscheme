@@ -1143,8 +1143,8 @@ static int InspectAppLink(NSString *rawURL) {
 
             SEL overrideSelector = NSSelectorFromString(@"URLOverrideForURL:");
             if ([workspace respondsToSelector:overrideSelector]) {
-                id proxy = CallID1(workspace, overrideSelector, url);
-                workspaceResult[@"URLOverrideForURL"] = JSONSafeObject(proxy, 0);
+                id overrideURL = CallID1(workspace, overrideSelector, url);
+                workspaceResult[@"URLOverrideForURL"] = JSONSafeObject(overrideURL, 0);
             }
 
             SEL applicationSelector = NSSelectorFromString(@"applicationForOpeningResource:");
@@ -1334,9 +1334,9 @@ static int ProbeURL(NSString *rawURL) {
 
     SEL overrideSelector = NSSelectorFromString(@"URLOverrideForURL:");
     if ([workspace respondsToSelector:overrideSelector]) {
-        id proxy = CallID1(workspace, overrideSelector, url);
-        NSString *bundleID = BundleIdentifierForProxy(proxy);
-        result[@"URLOverrideForURL"] = bundleID ?: [NSNull null];
+        id overrideURL = CallID1(workspace, overrideSelector, url);
+        result[@"URLOverrideForURL"] = [overrideURL isKindOfClass:NSURL.class]
+            ? [(NSURL *)overrideURL absoluteString] : (id)[NSNull null];
     }
 
     SEL applicationSelector = NSSelectorFromString(@"applicationForOpeningResource:");
@@ -1531,11 +1531,11 @@ static int TraceURL(NSString *rawURL) {
     SEL overrideSelector = NSSelectorFromString(@"URLOverrideForURL:");
     if ([workspace respondsToSelector:overrideSelector]) {
         TraceBegin(@"URLOverrideForURL:");
-        id proxy = CallID1(workspace, overrideSelector, url);
+        id overrideURL = CallID1(workspace, overrideSelector, url);
         NSArray *events = TraceEnd();
-        NSString *bundleID = BundleIdentifierForProxy(proxy);
         result[@"URLOverrideForURL"] = @{
-            @"result": bundleID ?: [NSNull null],
+            @"result": [overrideURL isKindOfClass:NSURL.class]
+                ? [(NSURL *)overrideURL absoluteString] : (id)[NSNull null],
             @"xpcEvents": events,
             @"xpcEventCount": @(events.count)
         };

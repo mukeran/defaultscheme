@@ -44,19 +44,20 @@ static NSString *DSLSWorkspaceObservedBundleIDForURL(id workspace, NSURL *url) {
         return nil;
     }
 
-    NSString *bundleID = nil;
+    NSURL *resolvedURL = url;
     if (workspace && [workspace respondsToSelector:@selector(URLOverrideForURL:)]) {
         @try {
-            bundleID = DSBundleIdentifierForProxy([workspace URLOverrideForURL:url]);
+            NSURL *overrideURL = [workspace URLOverrideForURL:url];
+            if ([overrideURL isKindOfClass:NSURL.class]) {
+                resolvedURL = overrideURL;
+            }
         } @catch (__unused NSException *exception) {}
     }
-    if (bundleID.length > 0) {
-        return bundleID;
-    }
 
+    NSString *bundleID = nil;
     if (workspace && [workspace respondsToSelector:@selector(applicationForOpeningResource:)]) {
         @try {
-            bundleID = DSBundleIdentifierForProxy([workspace applicationForOpeningResource:url]);
+            bundleID = DSBundleIdentifierForProxy([workspace applicationForOpeningResource:resolvedURL]);
         } @catch (__unused NSException *exception) {}
     }
     return bundleID;
@@ -172,15 +173,9 @@ static BOOL DSLSWorkspaceHandleBlockedDecision(DSOpenActionDecision *decision,
     return %orig(url, includePrivateURLSchemes, error);
 }
 
-- (id)URLOverrideForURL:(NSURL *)url {
-    NSString *bundleID = DSLSWorkspaceConfiguredBundleIDForURL(url);
-    if (bundleID.length > 0) {
-        id preferredApplication = DSPreferredApplicationForConfiguredOpenURL(@"LSWorkspace URLOverrideForURL:", url, bundleID);
-        if (preferredApplication) {
-            return preferredApplication;
-        }
-        return nil;
-    }
+- (NSURL *)URLOverrideForURL:(NSURL *)url {
+    // Application selection belongs in application/open-operation hooks.
+    // Returning an LSApplicationProxy here breaks URL/XPC decoding clients.
     return %orig(url);
 }
 
